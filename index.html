@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>Star Classroom – Liquid Glass</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg: #f4f6fb;
+            --text-main: #1e2a44;
+            --text-muted: #64748b;
+            --blue: #4967d5;
+            --gold: #e9ae35;
+            --green: #21865a;
+            --red: #d94a4a;
+            
+            /* Bright Liquid Glass Variables */
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 10px 40px rgba(31, 38, 135, 0.08);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Outfit', -apple-system, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 120px;
+        }
+
+        /* --- ANIMATED BACKGROUND ORBS --- */
+        .bg-orbs {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden;
+        }
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.7;
+            animation: floatOrb 20s infinite alternate ease-in-out;
+        }
+        .orb-1 { width: 60vw; height: 60vw; background: #a5b4fc; top: -10%; left: -10%; }
+        .orb-2 { width: 50vw; height: 50vw; background: #fbcfe8; bottom: 10%; right: -10%; animation-delay: -5s; }
+        .orb-3 { width: 40vw; height: 40vw; background: #fde68a; top: 40%; left: 30%; animation-delay: -10s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -60px) scale(1.1); }
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 40px 20px 10px; text-align: center;
+            animation: slideDown 0.8s ease;
+        }
+        header h1 {
+            margin: 0; font-size: 34px; font-weight: 800;
+            background: linear-gradient(135deg, var(--text-main), var(--blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        header p { margin-top: 6px; color: var(--text-muted); font-weight: 600; }
+
+        /* --- EXACT iOS DOCK (NO CIRCLES) --- */
+        .dock {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px; padding: 12px 20px;
+            background: rgba(20, 20, 25, 0.75); /* Dark pill like the photo */
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 45px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            z-index: 100;
+            overflow-x: auto; max-width: 95vw; scrollbar-width: none;
+        }
+        .dock::-webkit-scrollbar { display: none; }
+
+        .tab {
+            background: transparent; border: none;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 8px 12px; border-radius: 24px;
+            font-size: 22px; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+        .tab small { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
+        .tab.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.15); /* iOS active highlight */
+        }
+
+        /* --- MAIN PANELS (BRIGHT LIQUID GLASS) --- */
+        main { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+        section { animation: slideUp 0.5s ease both; }
+        
+        .panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--glass-shadow), inset 0 2px 5px rgba(255,255,255,0.8);
+            transition: transform 0.3s ease;
+        }
+        .panel:hover { transform: translateY(-2px); }
+        .hidden { display: none !important; }
+
+        h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; color: var(--text-main); }
+        p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+
+        /* --- INPUTS & BUTTONS --- */
+        input, select {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0,0,0,0.05);
+            color: var(--text-main);
+            padding: 14px 18px; border-radius: 14px;
+            font-family: inherit; font-weight: 600; outline: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+            transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: var(--blue);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.02), 0 0 0 3px rgba(73, 103, 213, 0.2);
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-main);
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 14px 22px; border-radius: 14px;
+            font-weight: 700; font-family: inherit; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); transition: all 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.06); }
+        button:active { transform: translateY(1px) scale(0.98); }
+        
+        button.primary {
+            background: var(--blue); color: white; border: none;
+            box-shadow: 0 4px 15px rgba(73, 103, 213, 0.3);
+        }
+        button.danger { background: rgba(217, 74, 74, 0.1); color: var(--red); border-color: rgba(217, 74, 74, 0.2); }
+
+        /* --- SWITCH --- */
+        .switch { position: relative; display: inline-block; width: 70px; height: 40px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1);
+            transition: .5s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+            border-radius: 34px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 32px; width: 32px; left: 3px; bottom: 3px;
+            background: #fff; transition: .5s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+            border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        input:checked + .slider {
+            background-color: rgba(33, 134, 90, 0.2); border-color: var(--green);
+            box-shadow: 0 0 20px rgba(33, 134, 90, 0.3), inset 0 0 10px rgba(33, 134, 90, 0.2);
+        }
+        input:checked + .slider:before { transform: translateX(30px); box-shadow: 0 0 10px var(--green); }
+
+        /* --- STUDENT CARDS (NO ANIMATION GLITCH) --- */
+        .student-list-layout {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;
+        }
+        .student {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #fff;
+            border-radius: 20px; padding: 16px;
+            display: flex; align-items: center; gap: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            /* REMOVED THE ANIMATION HERE SO IT DOESNT FLASH */
+        }
+        .student:hover { background: #fff; }
+        .avatar {
+            width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+            display: grid; place-items: center; font-weight: 800; font-size: 20px;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: var(--blue);
+        }
+        .person { flex: 1; min-width: 0; }
+        .person strong { display: block; font-size: 16px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .point-badges { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .point-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+        .positive-badge { background: rgba(33, 134, 90, 0.1); color: var(--green); }
+        .negative-badge { background: rgba(217, 74, 74, 0.1); color: var(--red); }
+        .net-badge { background: rgba(73, 103, 213, 0.1); color: var(--blue); }
+
+        .student-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .mini { padding: 6px 12px; font-size: 13px; border-radius: 10px; font-weight: 800; }
+        .plus-btn { background: rgba(33, 134, 90, 0.15); color: var(--green); border: none; }
+        .plus-btn:hover { background: var(--green); color: white; }
+        .minus-btn { background: rgba(217, 74, 74, 0.15); color: var(--red); border: none; }
+        .minus-btn:hover { background: var(--red); color: white; }
+
+        /* --- STATS --- */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat { 
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; 
+            padding: 20px; text-align: center; box-shadow: var(--glass-shadow), inset 0 2px 5px rgba(255,255,255,0.8);
+        }
+        .stat b { display: block; font-size: 32px; color: var(--text-main); font-weight: 800; }
+        .stat span { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+
+        /* --- LEADERBOARD --- */
+        .leaderboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 650px) { .leaderboard-grid { grid-template-columns: 1fr; } }
+        .leader { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-weight: 600; }
+        .leader:last-child { border: 0; }
+
+        /* --- TOAST --- */
+        #toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: var(--text-main); color: white; padding: 12px 24px; border-radius: 30px;
+            font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000; pointer-events: none;
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* --- MISC ANIMATIONS --- */
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .empty { text-align: center; padding: 30px; color: var(--text-muted); font-style: italic; font-weight: 500; }
+        .admin-lock { max-width: 400px; margin: 50px auto; text-align: center; }
+        .admin-toggles { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div id="toast">Admin Unlocked!</div>
+
+<header>
+    <h1>Star Classroom</h1>
+    <p>Celebrate effort. Build teamwork.</p>
+</header>
+
+<main>
+    <!-- INDIVIDUAL -->
+    <section id="individual">
+        <div style="display:flex; gap:12px; margin-bottom:20px;">
+            <select id="classSelect" style="flex:1; font-weight:800; font-size:16px;"></select>
+            <button class="primary" onclick="showAddStudent()">＋ Add</button>
+        </div>
+        <div class="stats">
+            <div class="stat"><b id="studentCount">0</b><span>Students</span></div>
+            <div class="stat"><b id="totalPoints">0</b><span>Net Points</span></div>
+            <div class="stat"><b id="starCount">0</b><span>Gold Stars</span></div>
+        </div>
+        <div class="panel">
+            <h2>Class Roster</h2>
+            <div id="studentList"></div>
+            <div id="addStudent" class="hidden" style="margin-top:16px; display:flex; gap:12px;">
+                <input id="studentName" placeholder="Student name" style="flex:1">
+                <button class="primary" onclick="addStudent()">Save</button>
+                <button onclick="hideAddStudent()">Cancel</button>
+            </div>
+        </div>
+        <div class="panel">
+            <h2>Give an Award</h2>
+            <select id="awardStudent" style="width:100%; margin-bottom:20px; font-weight:600;"></select>
+            <div class="award-grid" id="awardButtons" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;"></div>
+        </div>
+        <div class="leaderboard-grid">
+            <div class="panel">
+                <h3 style="margin-top:0; color:var(--gold);">🏆 Top Students</h3>
+                <div id="leaderboard"></div>
+            </div>
+            <div class="panel">
+                <h3 style="margin-top:0; color:var(--red);">⚠️ Needs Attention</h3>
+                <div id="negativeLeaderboard"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEAMS -->
+    <section id="teams" class="hidden">
+        <div style="display:flex; gap:12px; margin-bottom:20px;">
+            <select id="teamClassSelect" style="flex:1; font-weight:800;"></select>
+            <button class="primary" onclick="showAddTeam()">＋ Add Team</button>
+        </div>
+        <div class="stats">
+            <div class="stat"><b id="teamCount">0</b><span>Teams</span></div>
+            <div class="stat"><b id="teamTotal">0</b><span>Points</span></div>
+            <div class="stat"><b id="topTeam">—</b><span>Leader</span></div>
+        </div>
+        <div class="panel">
+            <h2>Scoreboard</h2>
+            <div id="teamList"></div>
+            <div id="addTeam" class="hidden" style="margin-top:16px; display:flex; gap:12px;">
+                <input id="teamName" placeholder="Team name" style="flex:1">
+                <button class="primary" onclick="addTeam()">Save</button>
+                <button onclick="hideAddTeam()">Cancel</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- BEHAVIOUR -->
+    <section id="behaviour" class="hidden">
+        <div class="panel">
+            <h2>🚦 Behaviour Lights</h2>
+            <select id="behaviourClassSelect" style="width:100%; margin-bottom:20px;"></select>
+            <div class="stats">
+                <div class="stat" style="border-color:rgba(33,134,90,0.3)"><b id="greenCount" style="color:var(--green)">0</b><span>Green</span></div>
+                <div class="stat" style="border-color:rgba(233,174,53,0.3)"><b id="yellowCount" style="color:var(--gold)">0</b><span>Yellow</span></div>
+                <div class="stat" style="border-color:rgba(217,74,74,0.3)"><b id="redCount" style="color:var(--red)">0</b><span>Red</span></div>
+            </div>
+            <select id="behaviourStudent" style="width:100%; margin-bottom:16px;"></select>
+            <input id="behaviourNote" placeholder="Optional note..." style="width:100%; margin-bottom:16px;">
+            <div class="award-grid" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;">
+                <button onclick="setBehaviour('green')" style="background:rgba(33,134,90,0.1); color:var(--green); border-color:rgba(33,134,90,0.3)">🟢 Green</button>
+                <button onclick="setBehaviour('yellow')" style="background:rgba(233,174,53,0.1); color:var(--gold); border-color:rgba(233,174,53,0.3)">🟡 Yellow</button>
+                <button onclick="setBehaviour('red')" style="background:rgba(217,74,74,0.1); color:var(--red); border-color:rgba(217,74,74,0.3)">🔴 Red</button>
+            </div>
+            <button onclick="clearBehaviour()" style="width:100%;">Clear Current Light</button>
+        </div>
+        <div class="panel">
+            <h2>Recent Check-ins</h2>
+            <div id="behaviourHistory"></div>
+        </div>
+    </section>
+
+    <!-- TIMER -->
+    <section id="timer" class="hidden">
+        <div class="panel" style="text-align:center;">
+            <h2>⏱️ Timer</h2>
+            <div id="timerDisplay" style="font-size:clamp(60px, 15vw, 110px); font-weight:800; font-variant-numeric:tabular-nums; color:var(--text-main); line-height:1; margin:30px 0;">05:00</div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;">
+                <button onclick="setTimer(1)">1m</button>
+                <button onclick="setTimer(2)">2m</button>
+                <button onclick="setTimer(5)">5m</button>
+                <button onclick="setTimer(10)">10m</button>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button class="primary" onclick="startTimer()" style="padding:16px 32px; font-size:18px;">▶ Start</button>
+                <button onclick="pauseTimer()">⏸ Pause</button>
+                <button onclick="resetTimer()">↺ Reset</button>
+            </div>
+            <p id="timerMessage" style="margin-top:24px; font-weight:700; color:var(--blue);">Ready.</p>
+        </div>
+    </section>
+
+    <!-- WHEEL -->
+    <section id="wheel" class="hidden">
+        <div class="panel" style="text-align:center;">
+            <h2>🎡 Name Wheel</h2>
+            <select id="wheelClassSelect" style="width:100%; margin:20px 0;"></select>
+            <div style="position:relative; width:100%; max-width:400px; margin:0 auto;">
+                <canvas id="nameWheel" width="600" height="600" style="width:100%; border-radius:50%; box-shadow:0 10px 30px rgba(0,0,0,0.1);"></canvas>
+            </div>
+            <button class="primary" onclick="spinNameWheel()" style="width:100%; margin-top:24px; padding:18px; font-size:20px; letter-spacing:2px;">SPIN</button>
+            <p id="wheelResult" style="font-size:28px; font-weight:800; color:var(--blue); margin-top:20px;">Ready!</p>
+        </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="reports" class="hidden">
+        <div class="panel">
+            <h2>📊 Reports</h2>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+                <select id="reportClass" style="flex:1;"></select>
+                <input id="reportFrom" type="date">
+                <input id="reportTo" type="date">
+            </div>
+            <div style="display:flex; gap:12px; margin-bottom:20px;">
+                <button class="primary" onclick="renderReports()" style="flex:1;">Generate Report</button>
+                <button onclick="downloadReportCSV()">⬇ CSV</button>
+            </div>
+            <div id="reportOutput" style="overflow-x:auto;"></div>
+        </div>
+    </section>
+
+    <!-- ADMIN (Hidden) -->
+    <section id="admin" class="hidden">
+        <div id="adminLogin" class="panel admin-lock">
+            <h2 style="font-size:28px;">🔒 Admin Access</h2>
+            <p style="margin-bottom:24px;">Enter credentials.</p>
+            <input id="adminUser" placeholder="Username" style="width:100%; margin-bottom:12px;" autocomplete="off">
+            <input id="adminPass" type="password" placeholder="Password" style="width:100%; margin-bottom:20px;" autocomplete="off">
+            <button class="primary" onclick="loginAdmin()" style="width:100%; font-size:18px;">Unlock</button>
+            <p id="loginError" style="color:var(--red); margin-top:16px; font-weight:700;"></p>
+        </div>
+
+        <div id="adminPanel" class="hidden">
+            <div class="panel">
+                <h2>⚙️ Settings</h2>
+                <div class="admin-toggles">
+                    <span style="font-weight:600; font-size:16px;">Allow point deductions</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleDeductions" checked onchange="toggleSetting('deductions', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="admin-toggles">
+                    <span style="font-weight:600; font-size:16px;">Play sound effects</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleSounds" checked onchange="toggleSetting('sounds', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="admin-toggles">
+                    <span style="font-weight:600; font-size:16px;">Show negative leaderboard</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleNegBoard" checked onchange="toggleSetting('negBoard', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>Manage Classes</h2>
+                <div style="display:flex; gap:12px; margin-bottom:20px;">
+                    <input id="newClass" placeholder="New class name" style="flex:1;">
+                    <button class="primary" onclick="addClass()">Add</button>
+                </div>
+                <div id="classList"></div>
+            </div>
+
+            <div class="panel">
+                <h2 style="color:var(--red);">Danger Zone</h2>
+                <button class="danger" onclick="resetData()" style="width:100%; margin-bottom:16px;">Reset All Points (Keep Students)</button>
+                <button class="danger" onclick="exportData()" style="width:100%;">Download Full Backup</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FLOATING DOCK (EXACT IOS STYLE) -->
+<div class="dock">
+    <button class="tab active" data-tab="individual">⭐<br><small>Awards</small></button>
+    <button class="tab" data-tab="teams">🤝<br><small>Teams</small></button>
+    <button class="tab" data-tab="behaviour">🚦<br><small>Lights</small></button>
+    <button class="tab" data-tab="timer">⏱️<br><small>Timer</small></button>
+    <button class="tab" data-tab="wheel">🎡<br><small>Wheel</small></button>
+    <button class="tab" data-tab="reports">📊<br><small>Reports</small></button>
+    <button class="tab hidden" id="adminTab" data-tab="admin">⚙️<br><small>Admin</small></button>
+</div>
+
+<script>
+    // --- DATA ---
+    const getDefaultData = () => ({
+        classes: {
+            'Class 6B': {
+                students: [
+                    { name: 'AADHIRAN A', points: 0 }, { name: 'BERTINA KEREN S', points: 0 }, { name: 'GUHAN S', points: 0 }, 
+                    { name: 'JASHINTH A', points: 0 }, { name: 'LEANDER P', points: 0 }, { name: 'LEESHANTH SAI N', points: 0 }, 
+                    { name: 'MIRUTHUNESH H', points: 0 }, { name: 'NITHIN J', points: 0 }, { name: 'PAVIN SAINATH G', points: 0 }, 
+                    { name: 'RAGHAV KRISHNA K', points: 0 }, { name: 'RIFA THASNEEM R Z', points: 0 }, { name: 'RINSON KUMAR P', points: 0 }, 
+                    { name: 'RISHI JAYAN S', points: 0 }, { name: 'RITHANYA SREE N', points: 0 }, { name: 'SANA U', points: 0 }, 
+                    { name: 'VISWAA PRAJITH', points: 0 }, { name: 'HARTHIKA B', points: 0 }, { name: 'MOHAMED YAHYA VETRIVENDAN', points: 0 }, 
+                    { name: 'MOHAMMED YUSUF VEERAPANDIYAN', points: 0 }, { name: 'MRITTIKA M', points: 0 }, { name: 'RAHUL MEENA', points: 0 }, 
+                    { name: 'RICHARD', points: 0 }, { name: 'SEFENA SHRIN A', points: 0 }, { name: 'SPRIHA MANOJ', points: 0 }, 
+                    { name: 'AARON LEONARD', points: 0 }, { name: 'AIDAN CLEMENT A', points: 0 }, { name: 'ARHAAN AHAMED A', points: 0 }, 
+                    { name: 'JAYDEN IVIN', points: 0 }, { name: 'LEEHARIKA K', points: 0 }, { name: 'MIRACLIN THEO', points: 0 }, 
+                    { name: 'MRIDHUL AJAY', points: 0 }, { name: 'PRANAV RENJITH', points: 0 }, { name: 'RUDHRAN R', points: 0 }, 
+                    { name: 'VIHAAN AMOL JADHAV', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 6C': {
+                students: [
+                    { name: 'ABBILENE JOAN', points: 0 }, { name: 'ALLWIN THANGADURAI', points: 0 }, { name: 'ASHWIN AADIT S', points: 0 }, 
+                    { name: 'DHARUN ADITHYA', points: 0 }, { name: 'JADEN BENNY VICTOR', points: 0 }, { name: 'JADEN JOSE G', points: 0 }, 
+                    { name: 'LITHISH K G', points: 0 }, { name: 'MOHAMMED HAZIR S', points: 0 }, { name: 'MUGHIRTHANA T', points: 0 }, 
+                    { name: 'NAVEETH CHANDRU S', points: 0 }, { name: 'NITHILA M', points: 0 }, { name: 'NIVIN KRISHNAN', points: 0 }, 
+                    { name: 'RAKSHITHA P', points: 0 }, { name: 'RHEYA R', points: 0 }, { name: 'RUBEASHWARAN K', points: 0 }, 
+                    { name: 'SHYAM VARSHAN M', points: 0 }, { name: 'SRIDHAR M', points: 0 }, { name: 'SURJIT V', points: 0 }, 
+                    { name: 'TANVANTH G', points: 0 }, { name: 'THAVAN R', points: 0 }, { name: 'VINOTHAN G', points: 0 }, 
+                    { name: 'VISHNU DURGA', points: 0 }, { name: 'VIYONA S', points: 0 }, { name: 'AARYAN A R', points: 0 }, 
+                    { name: 'ANUSKA SAUD', points: 0 }, { name: 'DEEKSHIKA S', points: 0 }, { name: 'MEDHANSH AYAN', points: 0 }, 
+                    { name: 'MOHAMMAD AYAN A', points: 0 }, { name: 'SHREYAANSH SEHRAWAT', points: 0 }, { name: 'VIVAAN YADAV', points: 0 }, 
+                    { name: 'AHMED SHAVEZ PATEL', points: 0 }, { name: 'ASMAARA SHAVEZ PATEL', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 6D': {
+                students: [
+                    { name: 'ADVIKA R', points: 0 }, { name: 'DEEKSHA S', points: 0 }, { name: 'DEEKSHA S', points: 0 }, 
+                    { name: 'DHIYA G', points: 0 }, { name: 'GOSHIKA G', points: 0 }, { name: 'HASINI P', points: 0 }, 
+                    { name: 'JASHWINTH G', points: 0 }, { name: 'MEDHA VANI S K', points: 0 }, { name: 'MEGA VARSHITHA S', points: 0 }, 
+                    { name: 'MONIKA A', points: 0 }, { name: 'NARUN KUMAR M', points: 0 }, { name: 'NAVIKA P', points: 0 }, 
+                    { name: 'PRAKSITH S', points: 0 }, { name: 'PRANESH V', points: 0 }, { name: 'PRATHYSHA S', points: 0 }, 
+                    { name: 'PUNITH H', points: 0 }, { name: 'RIA JOSIKA P', points: 0 }, { name: 'RIFA FATHIMA S', points: 0 }, 
+                    { name: 'SACHCHIT P', points: 0 }, { name: 'SHAUN S', points: 0 }, { name: 'SUBIK K S', points: 0 }, 
+                    { name: 'VEDEESH D', points: 0 }, { name: 'LAKSHITH M', points: 0 }, { name: 'CIARA S RAMAN', points: 0 }, 
+                    { name: 'JEANNA ELZA JOJI', points: 0 }, { name: 'KIYANA MISHRA', points: 0 }, { name: 'MOKSH N', points: 0 }, 
+                    { name: 'NISARG SUNIL PATIL', points: 0 }, { name: 'SUSANTH KUMAR R M', points: 0 }, { name: 'ADRIAN PAUL NESTOR A', points: 0 }, 
+                    { name: 'DHARSHAN S', points: 0 }, { name: 'SOWSHIN S', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 7B': {
+                students: [
+                    { name: 'AADITH P', points: 0 }, { name: 'AKHIL K', points: 0 }, { name: 'ASHISH DERICK H', points: 0 }, 
+                    { name: 'CHARAN JAYANTH', points: 0 }, { name: 'DANISH N', points: 0 }, { name: 'DARSHIK SAI DEEPAK', points: 0 }, 
+                    { name: 'JASWANTTH J P', points: 0 }, { name: 'JAYANTH H', points: 0 }, { name: 'JAYDEN ALEXANDER S', points: 0 }, 
+                    { name: 'JOEL CHERIAN', points: 0 }, { name: 'JOSHNA S', points: 0 }, { name: 'K.R. HARSHAWARTHINI', points: 0 }, 
+                    { name: 'LEEROY B', points: 0 }, { name: 'LIRITA P', points: 0 }, { name: 'M.R. JENISHA', points: 0 }, 
+                    { name: 'MITHRAN A', points: 0 }, { name: 'MOHAMMED ARSHAD J', points: 0 }, { name: 'MOUNESH M.', points: 0 }, 
+                    { name: 'POOVINI V', points: 0 }, { name: 'PRANAV S', points: 0 }, { name: 'R.K. SUHANTH', points: 0 }, 
+                    { name: 'REHAN A', points: 0 }, { name: 'RISHWANTH R', points: 0 }, { name: 'S SAMANYU KATHIRNILAVAN', points: 0 }, 
+                    { name: 'SHANVI K', points: 0 }, { name: 'VINIKSHA. S', points: 0 }, { name: 'YAKSHAN K', points: 0 }, 
+                    { name: 'ARJUN P', points: 0 }, { name: 'EVANA ELZA JIJO', points: 0 }, { name: 'JIGYASA B JAIN', points: 0 }, 
+                    { name: 'ARNESH B', points: 0 }, { name: 'ASHWATH VIVEK', points: 0 }, { name: 'KAVIN ADITH S', points: 0 }, 
+                    { name: 'NARESH B', points: 0 }, { name: 'REESHARA. V', points: 0 }, { name: 'RITHVIK G', points: 0 }, 
+                    { name: 'SHAWN ABEL I J', points: 0 }, { name: 'YUSUF S', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 7C': {
+                students: [
+                    { name: 'AJISH V', points: 0 }, { name: 'AKASH R', points: 0 }, { name: 'ANISH KUMAAR S', points: 0 }, 
+                    { name: 'ANUSHKA K', points: 0 }, { name: 'DAIWIK R', points: 0 }, { name: 'EBENEZER PAUL K', points: 0 }, 
+                    { name: 'ENOSH M', points: 0 }, { name: 'HARSITH G', points: 0 }, { name: 'JAIMITHRAN U', points: 0 }, 
+                    { name: 'JOSHUA FELIX P', points: 0 }, { name: 'MEHUL NANJAN R', points: 0 }, { name: 'PAVITHRAKUMAR C K', points: 0 }, 
+                    { name: 'PRAVIN A', points: 0 }, { name: 'RINISHA S', points: 0 }, { name: 'SHARAN M S', points: 0 }, 
+                    { name: 'SUBHAAG P', points: 0 }, { name: 'TAANISHON E', points: 0 }, { name: 'TANESHA D', points: 0 }, 
+                    { name: 'TANUJ V', points: 0 }, { name: 'WINSTON ANTO J', points: 0 }, { name: 'YESHWANTH R', points: 0 }, 
+                    { name: 'ABHINAV ALUVALA', points: 0 }, { name: 'ADHVAITH S', points: 0 }, { name: 'ADITH S S', points: 0 }, 
+                    { name: 'D RAKSHAN', points: 0 }, { name: 'DVITHI H', points: 0 }, { name: 'JOHANNA ANN MARIYAM B', points: 0 }, 
+                    { name: 'JUAN SHIJO', points: 0 }, { name: 'PRANIKA KAUSHIK', points: 0 }, { name: 'S SIDDHARTH HARSHA', points: 0 }, 
+                    { name: 'SWATHI K', points: 0 }, { name: 'TANVI S', points: 0 }, { name: 'VIVEK MEENA', points: 0 }, 
+                    { name: 'ISWARYA S', points: 0 }, { name: 'KRISH ALVES A', points: 0 }, { name: 'PRANAV B R', points: 0 }, 
+                    { name: 'REVAN SOLOMON M', points: 0 }, { name: 'SAI DHARSHAN S J', points: 0 }, { name: 'SANJANA S A', points: 0 }, 
+                    { name: 'ANANYAA V', points: 0 }, { name: 'DHRUVARAJ J R', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 7D': {
+                students: [
+                    { name: 'AADHAV B M', points: 0 }, { name: 'DHANYAA SHREE', points: 0 }, { name: 'DHEERKA P', points: 0 }, 
+                    { name: 'GERARD BRENDAN A', points: 0 }, { name: 'HARIRAM S', points: 0 }, { name: 'INBARAGHAVAN J V', points: 0 }, 
+                    { name: 'JANANISREE S', points: 0 }, { name: 'JERMIAH SHERWIN ISAAC', points: 0 }, { name: 'KRISHNU G', points: 0 }, 
+                    { name: 'MAGDALINE SHALINI J', points: 0 }, { name: 'MOHAMMED ESHAAN S', points: 0 }, { name: 'NEHA S', points: 0 }, 
+                    { name: 'NIDHULAN HARISH M', points: 0 }, { name: 'PARAMESHWARAN R', points: 0 }, { name: 'PRADYUN S', points: 0 }, 
+                    { name: 'PRANIKSHA M', points: 0 }, { name: 'RYAN P', points: 0 }, { name: 'SHYAMALA DEVI M.', points: 0 }, 
+                    { name: 'SUBASHREE K', points: 0 }, { name: 'THANESH GOPAL J', points: 0 }, { name: 'THANYA PRABHU', points: 0 }, 
+                    { name: 'THIRUNESWAR P', points: 0 }, { name: 'VINESH P', points: 0 }, { name: 'YAZHINI D', points: 0 }, 
+                    { name: 'AARYAV SHARMA', points: 0 }, { name: 'AHAAN MITTAL', points: 0 }, { name: 'AKSHAY TEWARI', points: 0 }, 
+                    { name: 'SAIESHWAR V', points: 0 }, { name: 'SHAMAL RAZWI A', points: 0 }, { name: 'SHREE SAI MANI R', points: 0 }, 
+                    { name: 'SREE AKSHARA S P', points: 0 }, { name: 'VED', points: 0 }, { name: 'YATHARTH MAHAJAN', points: 0 }, 
+                    { name: 'JOSHUA RAVI', points: 0 }, { name: 'KRIYA SABARISH', points: 0 }, { name: 'LEONARDO MELCHIOR F', points: 0 }, 
+                    { name: 'MELVIN WESLEY S', points: 0 }, { name: 'NEIL V PAREKH', points: 0 }, { name: 'NILASHREE E', points: 0 }, 
+                    { name: 'TARAN MATHALLI P H', points: 0 }, { name: 'TARUN C THAMAIAH', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 8B': {
+                students: [
+                    { name: 'A LEONEL ANISH', points: 0 }, { name: 'AJAY PRAKASH K', points: 0 }, { name: 'BRACK BENVA K', points: 0 }, 
+                    { name: 'CHRIS JONES', points: 0 }, { name: 'GURUPRIYA V', points: 0 }, { name: 'JAITHISH K', points: 0 }, 
+                    { name: 'JASON SKYLER GODWIN', points: 0 }, { name: 'KAVISH M', points: 0 }, { name: 'KRISH J N', points: 0 }, 
+                    { name: 'LITHISKA M', points: 0 }, { name: 'MOHAMMED IHSAN V', points: 0 }, { name: 'MUHAMMAD YACOOB K', points: 0 }, 
+                    { name: 'RYAN CHRIS EDWARD E', points: 0 }, { name: 'SAI THARSAN K', points: 0 }, { name: 'SASMITHA J', points: 0 }, 
+                    { name: 'SHAAJITH S', points: 0 }, { name: 'THANA KARTIK N M', points: 0 }, { name: 'THARUN G.', points: 0 }, 
+                    { name: 'VEJITH AARYA T', points: 0 }, { name: 'ABHINAV R', points: 0 }, { name: 'FAWAZ M', points: 0 }, 
+                    { name: 'INFANT GILCHRIST D.', points: 0 }, { name: 'JANGATI ARJUN', points: 0 }, { name: 'JOEL SAMSON JOHN', points: 0 }, 
+                    { name: 'JOHAN SAJITH', points: 0 }, { name: 'KARTIK KANTH', points: 0 }, { name: 'MITHIL P A', points: 0 }, 
+                    { name: 'TEJONITAL G', points: 0 }, { name: 'BAVISHA SANTHOSH', points: 0 }, { name: 'GAVINO JAY VARNE', points: 0 }, 
+                    { name: 'SAMERTH V.S.', points: 0 }, { name: 'SHASHWETA K R', points: 0 }, { name: 'TARA SHENOY', points: 0 }, 
+                    { name: 'PRAGATHI', points: 0 }, { name: 'LEANDER', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 8C': {
+                students: [
+                    { name: 'AFRAH N', points: 0 }, { name: 'AVYUKT S', points: 0 }, { name: 'DEEKSHIT SARAN S', points: 0 }, 
+                    { name: 'DEEPAK SARAN S', points: 0 }, { name: 'DEESKHIT K R', points: 0 }, { name: 'HARRSHA D', points: 0 }, 
+                    { name: 'JADEN CHRIS P', points: 0 }, { name: 'JOEL TOM WRIGHT D', points: 0 }, { name: 'LEETHESH P G', points: 0 }, 
+                    { name: 'MEHA D', points: 0 }, { name: 'PRANITH S', points: 0 }, { name: 'RAATHISH R', points: 0 }, 
+                    { name: 'RINI CAROLINE A', points: 0 }, { name: 'RITHIN BOJ', points: 0 }, { name: 'RIYA V P', points: 0 }, 
+                    { name: 'SAI SHREE D', points: 0 }, { name: 'SANJAY P', points: 0 }, { name: 'SHAHID AHMAD F', points: 0 }, 
+                    { name: 'SWEATHA P', points: 0 }, { name: 'THRISHAN R', points: 0 }, { name: 'VAIBHAVKRISHNA H', points: 0 }, 
+                    { name: 'YASHMIT M', points: 0 }, { name: 'ARADHYA GUPTA', points: 0 }, { name: 'DEVANSH B', points: 0 }, 
+                    { name: 'JENEETH M', points: 0 }, { name: 'JITESH P', points: 0 }, { name: 'KABIR KUMAWAT', points: 0 }, 
+                    { name: 'NIVEDH RAJESH', points: 0 }, { name: 'PRAKRUTI SINGH S', points: 0 }, { name: 'PRANIEL MISHRA', points: 0 }, 
+                    { name: 'SAMANT V', points: 0 }, { name: 'UJESH R', points: 0 }, { name: 'VIGNESH M', points: 0 }, 
+                    { name: 'ZIA ABDULLAH', points: 0 }, { name: 'ZIKRA MOHAMMED M Y', points: 0 }, { name: 'SWATHI SHAJAN', points: 0 }
+                ],
+                teams: []
+            },
+            'Class 8D': {
+                students: [
+                    { name: 'ANNIE JENITA A', points: 0 }, { name: 'A. JERLINE STRCY', points: 0 }, { name: 'ANGELO OBETH', points: 0 }, 
+                    { name: 'BENSTEYN C', points: 0 }, { name: 'DAFFIN HEBZIBHA D', points: 0 }, { name: 'HARSHAD PRABHU V', points: 0 }, 
+                    { name: 'JEZREEL PAUL', points: 0 }, { name: 'JOEL CALVIN S', points: 0 }, { name: 'KAVIVADHANAN G A', points: 0 }, 
+                    { name: 'KHANISHK M', points: 0 }, { name: 'MUGUNTH VIJAY S', points: 0 }, { name: 'MUHAMMAD IBRAHIM M', points: 0 }, 
+                    { name: 'PRANESH G', points: 0 }, { name: 'RAMANA RISHI K', points: 0 }, { name: 'RITHIK M', points: 0 }, 
+                    { name: 'S HARISH BAALA', points: 0 }, { name: 'SABARISH R', points: 0 }, { name: 'SHASWANTH V', points: 0 }, 
+                    { name: 'T KAVIN', points: 0 }, { name: 'VIBINESH S', points: 0 }, { name: 'JOSHEBA CAROLINE J', points: 0 }, 
+                    { name: 'AADVIKA SHARMA', points: 0 }, { name: 'ARAYMA PANDEY', points: 0 }, { name: 'FESTIV FELIX', points: 0 }, 
+                    { name: 'GANAPATHY A A', points: 0 }, { name: 'ISHAAN KARMAKAR', points: 0 }, { name: 'SATWIK BHANOT', points: 0 }, 
+                    { name: 'SAYALASH A', points: 0 }, { name: 'VIHAN YADAV', points: 0 }, { name: 'HANSHITH R N', points: 0 }, 
+                    { name: 'JADEN DENZIL BRISK', points: 0 }, { name: 'MILAN JOHN BENNY', points: 0 }, { name: 'OM CHALAPATHY P S', points: 0 }, 
+                    { name: 'RUEBEN PEREIRA', points: 0 }, { name: 'SHRIKESH S', points: 0 }
+                ],
+                teams: []
+            }
+        },
+        current: 'Class 6B',
+        settings: { deductions: true, sounds: true, negBoard: true },
+        activityLog: []
+    });
+
+    // --- INIT ---
+    let data;
+    try { 
+        const saved = localStorage.getItem('starClassroomData');
+        if (saved) data = JSON.parse(saved);
+    } catch(e) {}
+    if (!data || !data.classes) data = getDefaultData();
+    
+    if (!data.settings) data.settings = { deductions: true, sounds: true, negBoard: true };
+    
+    Object.values(data.classes).forEach(cls => (cls.students || []).forEach(st => {
+        if (typeof st.positivePoints !== 'number') st.positivePoints = Math.max(0, Number(st.points) || 0);
+        if (typeof st.negativePoints !== 'number') st.negativePoints = Math.max(0, -(Number(st.points) || 0));
+        st.points = st.positivePoints - st.negativePoints;
+    }));
+
+    const awards = [['🙋', 'Participation', 5], ['💡', 'Correct Answer', 2], ['📚', 'Homework', 3], ['🤝', 'Helping Others', 5], ['🌟', 'Good Behaviour', 3], ['👑', 'Leadership', 5], ['🎨', 'Creativity', 5], ['⏰', 'Punctuality', 2]];
+
+    // --- CORE FUNCTIONS ---
+    function save() {
+        try { localStorage.setItem('starClassroomData', JSON.stringify(data)); } catch(e) {}
+        render();
+        if (!document.getElementById('reports').classList.contains('hidden')) renderReports();
+    }
+
+    function current() { return data.classes[data.current]; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function changeClass(val) {
+        data.current = val;
+        save();
+    }
+
+    function fillSelects() {
+        let opts = Object.keys(data.classes).map(c => `<option value="${esc(c)}" ${c === data.current ? 'selected' : ''}>${esc(c)}</option>`).join('');
+        
+        const cSel = document.getElementById('classSelect');
+        const tSel = document.getElementById('teamClassSelect');
+        const bSel = document.getElementById('behaviourClassSelect');
+        
+        cSel.innerHTML = opts; tSel.innerHTML = opts; bSel.innerHTML = opts;
+        
+        const wheelPrev = document.getElementById('wheelClassSelect').value;
+        document.getElementById('wheelClassSelect').innerHTML = opts;
+        if (data.classes[wheelPrev]) document.getElementById('wheelClassSelect').value = wheelPrev;
+        
+        cSel.value = data.current; tSel.value = data.current; bSel.value = data.current;
+    }
+
+    function render() {
+        fillSelects();
+        let c = current(), ss = c.students, ts = c.teams;
+
+        document.getElementById('studentCount').textContent = ss.length;
+        document.getElementById('totalPoints').textContent = ss.reduce((a, s) => a + s.points, 0);
+        document.getElementById('starCount').textContent = ss.filter(s => s.points >= 50).length;
+
+        // Student List (No Animation Flash)
+        document.getElementById('studentList').innerHTML = ss.length ? `<div class="student-list-layout">` + ss.map((s, i) => `
+            <div class="student">
+                <div class="avatar">${esc(s.name.slice(0, 1).toUpperCase())}</div>
+                <div class="person">
+                    <strong>${esc(s.name)}</strong>
+                    <div class="point-badges">
+                        <span class="point-badge positive-badge">⭐ +${s.positivePoints || 0}</span>
+                        <span class="point-badge negative-badge">⚠️ −${s.negativePoints || 0}</span>
+                        <span class="point-badge net-badge">Net: ${s.points}</span>
+                    </div>
+                    <small style="color:var(--text-muted); font-size:12px; display:block; margin-top:6px;">${milestone(s.points)}</small>
+                </div>
+                <div class="student-actions">
+                    <button class="mini plus-btn" onclick="quickAward(${i},2)">+2</button>
+                    <button class="mini plus-btn" onclick="quickAward(${i},5)">+5</button>
+                    ${data.settings.deductions ? `<button class="mini minus-btn" onclick="quickDeduct(${i},1)">-1</button>` : ''}
+                    <button class="mini danger" onclick="removeStudent(${i})" style="padding:6px 8px;">×</button>
+                </div>
+            </div>`).join('') + `</div>` : '<div class="empty">No students yet.</div>';
+
+        const awardPrev = document.getElementById('awardStudent').value;
+        document.getElementById('awardStudent').innerHTML = ss.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+        if (awardPrev !== '' && ss[+awardPrev]) document.getElementById('awardStudent').value = awardPrev;
+
+        document.getElementById('awardButtons').innerHTML = awards.map(a => `
+            <button onclick="giveStudent(${a[2]},'${a[1]}')" style="display:flex; justify-content:space-between; align-items:center; padding:14px;">
+                <span>${a[0]} ${a[1]}</span><b style="color:var(--green); font-size:16px;">+${a[2]}</b>
+            </button>`).join('');
+
+        let sorted = [...ss].filter(s => Number(s.points) > 0).sort((a, b) => b.points - a.points);
+        document.getElementById('leaderboard').innerHTML = sorted.length ? sorted.map((s, i) => `<div class="leader"><span><span style="color:var(--gold); font-weight:800; margin-right:8px;">${i + 1}.</span>${esc(s.name)}</span><b style="color:var(--green);">+${s.points} pts</b></div>`).join('') : '<div class="empty">No points yet.</div>';
+        
+        document.getElementById('negativeLeaderboard').parentElement.style.display = data.settings.negBoard ? 'block' : 'none';
+        let negative = [...ss].filter(s => Number(s.points) < 0).sort((a, b) => a.points - b.points);
+        document.getElementById('negativeLeaderboard').innerHTML = negative.length ? negative.map((s, i) => `<div class="leader"><span><span style="color:var(--red); font-weight:800; margin-right:8px;">${i + 1}.</span>${esc(s.name)}</span><b style="color:var(--red);">${s.points} pts</b></div>`).join('') : '<div class="empty">None.</div>';
+
+        document.getElementById('teamCount').textContent = ts.length;
+        document.getElementById('teamTotal').textContent = ts.reduce((a, t) => a + t.points, 0);
+        document.getElementById('topTeam').textContent = ts.length ? [...ts].sort((a, b) => b.points - a.points)[0].name : '—';
+        document.getElementById('teamList').innerHTML = ts.length ? ts.map((t, i) => `<div class="leader"><span>🤝 ${esc(t.name)}</span><div style="display:flex; gap:10px; align-items:center;"><b style="color:var(--gold); font-size:16px;">${t.points} pts</b><button class="mini" onclick="quickTeam(${i},5)">+5</button><button class="mini danger" onclick="removeTeam(${i})">×</button></div></div>`).join('') : '<div class="empty">No teams yet.</div>';
+
+        renderBehaviour(c);
+        drawNameWheel();
+
+        document.getElementById('classList').innerHTML = Object.keys(data.classes).map(n => `
+            <div class="leader">
+                <span>${esc(n)} <small style="color:var(--text-muted)">(${data.classes[n].students.length})</small></span>
+                <div>
+                    <button class="mini" data-switch="${esc(n)}">Open</button>
+                    <button class="mini danger" data-delete="${esc(n)}">Delete</button>
+                </div>
+            </div>`).join('');
+        
+        document.querySelectorAll('[data-switch]').forEach(b => b.onclick = () => { data.current = b.dataset.switch; save(); document.querySelector('[data-tab="individual"]').click(); });
+        document.querySelectorAll('[data-delete]').forEach(b => b.onclick = () => deleteClass(b.dataset.delete));
+    }
+
+    function renderBehaviour(c) {
+        let ss = c.students || [], counts = { green: 0, yellow: 0, red: 0 };
+        ss.forEach(st => { if (counts[st.behaviour] !== undefined) counts[st.behaviour]++; });
+        document.getElementById('greenCount').textContent = counts.green;
+        document.getElementById('yellowCount').textContent = counts.yellow;
+        document.getElementById('redCount').textContent = counts.red;
+
+        let sel = document.getElementById('behaviourStudent'), old = sel.value;
+        sel.innerHTML = ss.map((st, i) => `<option value="${i}">${esc(st.name)}</option>`).join('');
+        if (old !== '' && ss[+old]) sel.value = old;
+
+        let history = ss.flatMap(st => (st.behaviourHistory || []).map(h => ({ name: st.name, ...h }))).sort((a, b) => b.time - a.time).slice(0, 20);
+        document.getElementById('behaviourHistory').innerHTML = history.length ? history.map(h => `<div class="leader"><span><b>${esc(h.name)}</b><br><small style="color:var(--text-muted);">${esc(h.note || 'No note')}</small></span><span>${({ green: '🟢', yellow: '🟡', red: '🔴' }[h.light])}<br><small style="color:var(--text-muted);">${new Date(h.time).toLocaleTimeString()}</small></span></div>`).join('') : '<div class="empty">No check-ins.</div>';
+    }
+
+    // --- LOGIC ---
+    function milestone(p) { return p >= 100 ? '🏆 Champion' : p >= 75 ? '🌟 Super Achiever' : p >= 50 ? '🥇 Gold Star' : p >= 25 ? '🥈 Silver Star' : p >= 10 ? '🥉 Bronze Star' : 'Keep shining!'; }
+    function ensureStudentPoints(s) {
+        if (typeof s.positivePoints !== 'number') s.positivePoints = Math.max(0, Number(s.points) || 0);
+        if (typeof s.negativePoints !== 'number') s.negativePoints = Math.max(0, -(Number(s.points) || 0));
+    }
+    
+    function logActivity(kind, person, action, points, reason='') {
+        data.activityLog = data.activityLog || [];
+        data.activityLog.push({ time: Date.now(), className: data.current, kind, person, action, points, reason });
+        if (data.activityLog.length > 20000) data.activityLog = data.activityLog.slice(-20000);
+    }
+
+    function playFeedbackSound(kind) {
+        if (!data.settings.sounds) return;
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx(), now = ctx.currentTime;
+            const notes = kind === 'positive' ? [523.25, 659.25, 783.99] : [220, 174.61];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = kind === 'positive' ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                gain.gain.setValueAtTime(0.0001, now + i * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.1, now + i * 0.1 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.2);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.2);
+            });
+            setTimeout(() => ctx.close(), 700);
+        } catch (e) {}
+    }
+
+    function giveStudent(p, reason) {
+        let s = current().students[+document.getElementById('awardStudent').value];
+        if (!s) return;
+        ensureStudentPoints(s); s.positivePoints += p; s.points = s.positivePoints - s.negativePoints;
+        logActivity('student', s.name, 'Positive award', p, reason);
+        playFeedbackSound('positive'); save();
+    }
+    function quickAward(i, p) {
+        let s = current().students[i]; if (!s) return;
+        ensureStudentPoints(s); s.positivePoints += p; s.points = s.positivePoints - s.negativePoints;
+        logActivity('student', s.name, 'Positive award', p, 'Quick award');
+        playFeedbackSound('positive'); save();
+    }
+    function quickDeduct(i, p) {
+        let s = current().students[i]; if (!s) return;
+        ensureStudentPoints(s); s.negativePoints += p; s.points = s.positivePoints - s.negativePoints;
+        logActivity('student', s.name, 'Point deduction', -p, 'Quick deduction');
+        playFeedbackSound('negative'); save();
+    }
+    function setBehaviour(light) {
+        let st = current().students[+document.getElementById('behaviourStudent').value];
+        if (!st) return;
+        st.behaviour = light;
+        st.behaviourHistory = st.behaviourHistory || [];
+        st.behaviourHistory.unshift({ light, note: document.getElementById('behaviourNote').value.trim(), time: Date.now() });
+        logActivity('behaviour', st.name, 'Behaviour: ' + light, 0, document.getElementById('behaviourNote').value.trim());
+        document.getElementById('behaviourNote').value = '';
+        save();
+    }
+    function clearBehaviour() {
+        let st = current().students[+document.getElementById('behaviourStudent').value];
+        if (!st) return; st.behaviour = null; save();
+    }
+
+    // --- MODALS ---
+    function showAddStudent() { document.getElementById('addStudent').classList.remove('hidden'); document.getElementById('studentName').focus(); }
+    function hideAddStudent() { document.getElementById('addStudent').classList.add('hidden'); }
+    function addStudent() {
+        let n = document.getElementById('studentName').value.trim();
+        if (!n) return;
+        current().students.push({ name: n, points: 0, positivePoints: 0, negativePoints: 0 });
+        document.getElementById('studentName').value = ''; hideAddStudent(); save();
+    }
+    function removeStudent(i) {
+        if (confirm('Remove this student?')) { current().students.splice(i, 1); save(); }
+    }
+    function showAddTeam() { document.getElementById('addTeam').classList.remove('hidden'); document.getElementById('teamName').focus(); }
+    function hideAddTeam() { document.getElementById('addTeam').classList.add('hidden'); }
+    function addTeam() {
+        let n = document.getElementById('teamName').value.trim();
+        if (!n) return;
+        current().teams.push({ name: n, points: 0 });
+        document.getElementById('teamName').value = ''; hideAddTeam(); save();
+    }
+    function quickTeam(i, p) {
+        let t = current().teams[i]; if (!t) return;
+        t.points += p; logActivity('team', t.name, 'Team points', p, 'Quick team award'); save();
+    }
+    function removeTeam(i) {
+        if (confirm('Remove this team?')) { current().teams.splice(i, 1); save(); }
+    }
+
+    // --- ADMIN & SECRET TAP ---
+    let isAdmin = false;
+    let secretTapCount = 0;
+    let secretTimer;
+
+    function loginAdmin() {
+        const u = document.getElementById('adminUser').value;
+        const p = document.getElementById('adminPass').value;
+        if (u === 'admin' && p === 'admin123') {
+            isAdmin = true;
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            document.getElementById('loginError').textContent = '';
+        } else {
+            document.getElementById('loginError').textContent = 'Invalid credentials.';
+        }
+    }
+
+    function toggleSetting(key, val) { data.settings[key] = val; save(); }
+    function addClass() {
+        let n = document.getElementById('newClass').value.trim();
+        if (!n || data.classes[n]) return alert('Enter a unique class name.');
+        data.classes[n] = { students: [], teams: [] };
+        data.current = n; document.getElementById('newClass').value = ''; save();
+    }
+    function deleteClass(n) {
+        if (Object.keys(data.classes).length === 1) return alert('Keep at least one class.');
+        if (confirm('Delete ' + n + ' and all its records?')) {
+            delete data.classes[n]; data.current = Object.keys(data.classes)[0]; save();
+        }
+    }
+    function exportData() {
+        let a = document.createElement('a'), blob = new Blob([JSON.stringify(data, null, 2)],{ type: 'application/json' });
+        a.href = URL.createObjectURL(blob); a.download = 'star-classroom-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+    }
+    function resetData() {
+        if (confirm('Permanently clear all POINTS and ACTIVITY, but keep the students?')) {
+            Object.values(data.classes).forEach(cls => {
+                (cls.students || []).forEach(s => {
+                    s.points = 0; s.positivePoints = 0; s.negativePoints = 0; s.behaviour = null; s.behaviourHistory = [];
+                });
+                (cls.teams || []).forEach(t => t.points = 0);
+            });
+            data.activityLog = []; save(); alert('All points reset!');
+        }
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // --- REPORTS ---
+    function renderReports() {
+        const sel = document.getElementById('reportClass');
+        const prev = sel.value;
+        sel.innerHTML = Object.keys(data.classes).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        if (data.classes[prev]) sel.value = prev; else sel.value = data.current;
+
+        const cls = sel.value;
+        const from = document.getElementById('reportFrom').value;
+        const to = document.getElementById('reportTo').value;
+        const start = from ? new Date(from + 'T00:00:00').getTime() : 0;
+        const end = to ? new Date(to + 'T23:59:59.999').getTime() : Infinity;
+        
+        const events = (data.activityLog || []).filter(e => e.className === cls && e.time >= start && e.time <= end).sort((a, b) => b.time - a.time);
+        const rows = events.map(e => `<tr style="border-bottom:1px solid rgba(0,0,0,0.05);"><td style="padding:10px;">${new Date(e.time).toLocaleString()}</td><td>${esc(e.person)}</td><td>${esc(e.action)}</td><td style="color:${e.points > 0 ? 'var(--green)' : e.points < 0 ? 'var(--red)' : 'inherit'}; font-weight:800;">${e.points > 0 ? '+' : ''}${e.points}</td><td>${esc(e.reason || '—')}</td></tr>`).join('');
+        
+        document.getElementById('reportOutput').innerHTML = `
+            <p style="margin-bottom:20px;">Showing <b>${events.length}</b> events for <b>${esc(cls)}</b>.</p>
+            <table style="width:100%; border-collapse:collapse; font-size:14px; text-align:left;">
+                <thead><tr style="border-bottom:2px solid rgba(0,0,0,0.1);"><th style="padding:10px;">Date</th><th>Name</th><th>Action</th><th>Pts</th><th>Note</th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="5" style="padding:20px; text-align:center;">No data for this range.</td></tr>'}</tbody>
+            </table>
+        `;
+    }
+    
+    function downloadReportCSV() {
+        const cls = document.getElementById('reportClass').value || data.current;
+        const ev = (data.activityLog || []).filter(e => e.className === cls);
+        const rows = [['Date', 'Type', 'Name', 'Action', 'Points', 'Reason'], ...ev.map(e => [new Date(e.time).toLocaleString(), e.kind, e.person, e.action, e.points, e.reason])];
+        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `report-${cls}.csv`; a.click();
+    }
+
+    // --- WHEEL ---
+    let wheelRotation = 0, wheelBusy = false;
+    const wheelColors = ['#4967d5', '#e9ae35', '#21865a', '#d94a4a', '#7856b8', '#2698a5', '#d47a35', '#60758e', '#b65c9c', '#6c9c4b'];
+    
+    function drawNameWheel() {
+        const canvas = document.getElementById('nameWheel'); if (!canvas) return;
+        const ctx = canvas.getContext('2d'), items = (data.classes[document.getElementById('wheelClassSelect').value] || current()).students || [];
+        const cx = 300, cy = 300, r = 286;
+        ctx.clearRect(0, 0, 600, 600);
+        
+        if (!items.length) {
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#e8ecf8'; ctx.fill();
+            ctx.fillStyle = '#4967d5'; ctx.textAlign = 'center'; ctx.font = 'bold 24px Outfit'; ctx.fillText('Add students', cx, cy);
+            return;
+        }
+        const arc = Math.PI * 2 / items.length;
+        items.forEach((st, i) => {
+            let start = -Math.PI / 2 + wheelRotation + i * arc, end = start + arc;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
+            ctx.fillStyle = wheelColors[i % wheelColors.length]; ctx.fill();
+            ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+            
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + arc / 2); ctx.textAlign = 'right'; ctx.fillStyle = 'white';
+            let fs = items.length > 32 ? 11 : items.length > 22 ? 13 : items.length > 14 ? 15 : 18;
+            ctx.font = 'bold ' + fs + 'px Outfit';
+            let label = st.name.length > 25 ? st.name.slice(0, 23) + '…' : st.name;
+            ctx.fillText(label, r - 20, fs / 3); ctx.restore();
+        });
+        ctx.beginPath(); ctx.arc(cx, cy, 50, 0, Math.PI * 2); ctx.fillStyle = 'white'; ctx.fill();
+        ctx.strokeStyle = '#4967d5'; ctx.lineWidth = 6; ctx.stroke();
+        ctx.fillStyle = '#4967d5'; ctx.textAlign = 'center'; ctx.font = 'bold 20px Outfit'; ctx.fillText('STAR', cx, cy + 7);
+    }
+
+    function spinNameWheel() {
+        if (wheelBusy) return;
+        const items = (data.classes[document.getElementById('wheelClassSelect').value] || current()).students || [];
+        if (!items.length) return document.getElementById('wheelResult').textContent = 'No students!';
+        
+        wheelBusy = true;
+        document.getElementById('wheelResult').textContent = 'Spinning...';
+        const winner = Math.floor(Math.random() * items.length), arc = Math.PI * 2 / items.length;
+        const targetMod = ((-(winner + .5) * arc) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const currentMod = ((wheelRotation % (Math.PI * 2)) + (Math.PI * 2)) % (Math.PI * 2);
+        const extra = 8 * Math.PI * 2 + ((targetMod - currentMod + Math.PI * 2) % (Math.PI * 2)); 
+        const start = wheelRotation, duration = 5000, begin = performance.now();
+        
+        function frame(now) {
+            let t = Math.min(1, (now - begin) / duration), ease = 1 - Math.pow(1 - t, 5);
+            wheelRotation = start + extra * ease;
+            drawNameWheel();
+            if (t < 1) requestAnimationFrame(frame);
+            else {
+                wheelBusy = false;
+                document.getElementById('wheelResult').textContent = '🎉 ' + items[winner].name;
+                playFeedbackSound('positive');
+            }
+        }
+        requestAnimationFrame(frame);
+    }
+
+    // --- TIMER ---
+    let timerRemaining = 300, timerInitial = 300, timerHandle = null;
+    function showTimer() {
+        let m = Math.floor(timerRemaining / 60), s = timerRemaining % 60;
+        document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+    function setTimer(mins) { pauseTimer(); timerInitial = timerRemaining = Math.round(mins * 60); showTimer(); }
+    function startTimer() {
+        if (timerHandle !== null || timerRemaining <= 0) return;
+        document.getElementById('timerMessage').textContent = 'Running...';
+        timerHandle = setInterval(() => {
+            timerRemaining = Math.max(0, timerRemaining - 1); showTimer();
+            if (timerRemaining === 0) {
+                pauseTimer(); document.getElementById('timerMessage').textContent = '⏰ Time is up!';
+                playFeedbackSound('positive'); alert('⏰ Time is up!');
+            }
+        }, 1000);
+    }
+    function pauseTimer() {
+        if (timerHandle !== null) { clearInterval(timerHandle); timerHandle = null; }
+        if (timerRemaining > 0 && timerRemaining < timerInitial) document.getElementById('timerMessage').textContent = 'Paused.';
+    }
+    function resetTimer() { pauseTimer(); timerRemaining = timerInitial; document.getElementById('timerMessage').textContent = 'Ready.'; showTimer(); }
+
+    // --- TABS & INIT ---
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+        const tabId = b.dataset.tab;
+
+        // 7-Tap Secret Logic
+        if (tabId === 'reports') {
+            secretTapCount++;
+            clearTimeout(secretTimer);
+            secretTimer = setTimeout(() => { secretTapCount = 0; }, 2000); 
+
+            if (secretTapCount >= 4 && secretTapCount < 7) {
+                showToast(`${7 - secretTapCount} more taps for Admin...`);
+            }
+            if (secretTapCount === 7) {
+                document.getElementById('adminTab').classList.remove('hidden');
+                showToast("🔓 Admin Unlocked!");
+                secretTapCount = 0;
+            }
+        }
+
+        // Tab Switching
+        document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+        ['individual', 'teams', 'behaviour', 'timer', 'wheel', 'reports', 'admin'].forEach(id => 
+            document.getElementById(id).classList.toggle('hidden', id !== tabId)
+        );
+        
+        if (tabId === 'reports') renderReports();
+        if (tabId === 'wheel') drawNameWheel();
+        if (tabId === 'admin' && !isAdmin) {
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('adminLogin').classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('classSelect').onchange = (e) => changeClass(e.target.value);
+    document.getElementById('teamClassSelect').onchange = (e) => changeClass(e.target.value);
+    document.getElementById('behaviourClassSelect').onchange = (e) => changeClass(e.target.value);
+
+    render();
+    showTimer();
+</script>
+</body>
+</html>
